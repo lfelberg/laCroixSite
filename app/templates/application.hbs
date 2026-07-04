@@ -1,5 +1,75 @@
-{{!-- The following component displays Ember's default welcome message. --}}
-{{welcome-page}}
-{{!-- Feel free to remove this! --}}
+<div class="scene">
+  <header class="hero">
+    <div class="hero-burst">✦</div>
+    <h1 class="hero-title">La<span class="hero-title-alt">Croix</span></h1>
+    <p class="hero-sub">Totally Sparkling ✨ Est. 1981</p>
+    <div class="zigzag"></div>
+  </header>
+
+  <section class="tiles-section">
+    <h2 class="section-title">Pick Your Fizz</h2>
+    <div class="tile-grid">
+      {{#each flavors as |flavor|}}
+        <button class="tile tile-{{flavor.id}}" {{action "openFlavor" flavor}}>
+          <span class="tile-emoji">{{flavor.emoji}}</span>
+          <span class="tile-name">{{flavor.name}}</span>
+          {{#if (eq myVote flavor.id)}}
+            <span class="tile-badge">★ your pick</span>
+          {{/if}}
+        </button>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="poll-section">
+    <h2 class="section-title">The Totally Rad Poll</h2>
+    <p class="poll-hint">Tap any flavor tile, then smash “Vote” — one pick per person, change it anytime.</p>
+    <div class="poll-board">
+      {{#each topFlavors as |entry|}}
+        <div class="poll-row">
+          <span class="poll-rank">#{{entry.rank}}</span>
+          <span class="poll-name">{{entry.flavor.emoji}} {{entry.flavor.name}}</span>
+          <div class="poll-bar-track">
+            {{!-- template-lint-disable no-inline-styles --}}
+            <div class="poll-bar poll-bar-{{entry.rank}}" style={{bar-width entry.percent}}></div>
+            {{!-- template-lint-enable no-inline-styles --}}
+          </div>
+          <span class="poll-count">{{entry.count}} · {{entry.percent}}%</span>
+        </div>
+      {{/each}}
+      <p class="poll-total">{{totalVotes}} votes cast — keep ’em coming</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="zigzag"></div>
+    <p>☮ stay fizzy, stay rad ☮</p>
+  </footer>
+</div>
+
+{{#if selectedFlavor}}
+  {{!-- template-lint-disable no-invalid-interactive no-nested-interactive --}}
+  <div class="modal-backdrop" {{action "closeModal"}}>
+    <div class="modal tile-{{selectedFlavor.id}}" role="dialog" {{action "stopBubbling" bubbles=false}}>
+      <button class="modal-close" {{action "closeModal"}}>✕</button>
+      <div class="modal-emoji">{{selectedFlavor.emoji}}</div>
+      <h3 class="modal-title">{{selectedFlavor.name}}</h3>
+      <p class="modal-tagline">{{selectedFlavor.tagline}}</p>
+      <div class="modal-card">
+        <p><strong>Tasting notes:</strong> {{selectedFlavor.notes}}</p>
+        <p><strong>Debuted:</strong> {{selectedFlavor.year}}</p>
+        <p><strong>Pairs with:</strong> {{selectedFlavor.pairs}}</p>
+      </div>
+      {{#if (eq myVote selectedFlavor.id)}}
+        <div class="vote-done">★ This is your favorite ★</div>
+      {{else}}
+        <button class="vote-button" {{action "vote" selectedFlavor}}>
+          Vote {{selectedFlavor.name}} #1
+        </button>
+      {{/if}}
+    </div>
+  </div>
+  {{!-- template-lint-enable no-invalid-interactive no-nested-interactive --}}
+{{/if}}
 
 {{outlet}}
